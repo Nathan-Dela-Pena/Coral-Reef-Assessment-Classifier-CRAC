@@ -1,0 +1,37 @@
+# Upload filter for `gcloud run deploy --source .`
+#
+# This file's existence is the point. Without it, gcloud falls back to using
+# .gitignore to decide what to upload -- and the two files the running service
+# most needs are gitignored on purpose:
+#
+#   data/models/<version>/     the trained weights
+#   data/processed/crac.duckdb the observations the /sites endpoints read
+#
+# Weights and databases do not belong in source control, but they do belong in
+# the image. A deploy without them builds and starts cleanly, then reports
+# "No trained model is loaded" and "no observations ingested" -- healthy-looking
+# and useless. So the exclusions below are deliberate and the omissions more so.
+#
+# Keep in sync with .dockerignore, which filters the same tree one layer later.
+
+.git/
+.github/
+.gitignore
+.venv/
+**/__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Training and development only: never imported by the server.
+notebooks/
+tests/
+deploy/
+
+# Raw NOAA pulls. The API reads the DuckDB file, not these.
+data/interim/
+data/raw/crw/
+data/raw/crw_synthetic/
+data/processed/manifest.csv

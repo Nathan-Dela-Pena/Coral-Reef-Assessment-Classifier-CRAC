@@ -64,14 +64,32 @@ reads it at runtime, defaulting to 7860 when it is absent.
 
 ### What ships with it
 
-Unlike the Spaces flow, there is no separate repo to populate. `--source .` uploads
-the working tree minus `.dockerignore` exclusions, so the model and `crac.duckdb`
-travel with it from your checkout -- they are gitignored, but this is not a git
-operation. Confirm they are there first:
+Unlike the Spaces flow, there is no separate repo to populate: `--source .` uploads
+the working tree. What it uploads is decided by `.gcloudignore`, and that file's
+existence is load-bearing. Without it gcloud falls back to `.gitignore`, which
+excludes exactly the two files the service needs most:
+
+    data/models/<version>/      the trained weights
+    data/processed/crac.duckdb  what the /sites endpoints read
+
+A deploy missing them builds and starts cleanly, then reports "No trained model is
+loaded" and "no observations ingested" on every card. Healthy-looking and useless,
+which is the same failure shape as forgetting step 4 on Spaces.
+
+Confirm both exist locally before deploying:
 
 ```bash
 ls data/models/resnet18-20261202-0220/weights.pt data/processed/crac.duckdb
 ```
+
+and confirm the upload actually carried them, by checking the running service
+rather than trusting the build log:
+
+```bash
+curl -s https://<your-service-url>/health
+```
+
+`"model_loaded": true` is the answer you want.
 
 ### Cost
 
