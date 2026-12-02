@@ -24,16 +24,44 @@ class Predictor:
 
 
 def available_versions():
-    """Model versions on disk, newest name last. Empty list is a valid answer."""
+    """Model versions on disk, sorted by name. Empty list is a valid answer."""
     root = Path(config.MODELS_DIR)
     if not root.exists():
         return []
     return sorted(p.name for p in root.iterdir() if (p / "weights.pt").exists())
 
 
+def _trained_at(version):
+    """When this version was trained, for ordering. Falls back to the mtime.
+
+    train() records an ISO `trained_at` in hyperparameters.json, which is the only
+    trustworthy answer -- a folder copied out of Colab and unzipped carries whatever
+    mtime the copy gave it. The mtime is the fallback for a hand-assembled folder.
+    """
+    out_dir = Path(config.MODELS_DIR) / version
+    try:
+        stamp = json.loads((out_dir / "hyperparameters.json").read_text())["trained_at"]
+        return (1, str(stamp))
+    except (OSError, ValueError, KeyError):
+        # Rank below anything self-reporting a date, so a real export always wins
+        # over a folder that cannot say when it was made.
+        try:
+            return (0, str(out_dir.stat().st_mtime))
+        except OSError:
+            return (0, "")
+
+
 def latest_version():
+    """The most recently *trained* version -- not the last one alphabetically.
+
+    Sorting names picked `resnet18-demo` over `resnet18-20261202-0220` ("d" > "2"),
+    so the synthetic demo model silently shadowed every real export and the API
+    served predictions from synthetic textures. Order by trained_at instead.
+    """
     versions = available_versions()
-    return versions[-1] if versions else None
+    if not versions:
+        return None
+    return max(versions, key=_trained_at)
 
 
 def load(model_version=None) -> Predictor:
