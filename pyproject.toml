@@ -36,6 +36,24 @@ dev = [
     "matplotlib",
     "pillow",
 ]
+# What a server needs to serve the dashboard and run inference, and nothing else.
+# Deliberately not `[api,model]`: that pulls scikit-learn and matplotlib, which
+# exist for training and the confusion-matrix plot and are never imported by the
+# API. Install torch from the CPU index first (see Dockerfile) -- the default
+# PyPI wheel bundles CUDA libraries a CPU server will never load.
+deploy = [
+    "fastapi",
+    "uvicorn[standard]",
+    "python-multipart",
+    "pillow",
+    "torch",
+    "torchvision",
+    "pyyaml",
+    "requests",
+    "pandas",
+    "numpy",
+    "duckdb",
+]
 
 [build-system]
 requires = ["setuptools>=68"]
