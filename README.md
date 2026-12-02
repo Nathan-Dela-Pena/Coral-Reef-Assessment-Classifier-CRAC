@@ -192,6 +192,22 @@ upload cannot be precomputed.
 
 ---
 
+## Deploying
+
+The API serves the dashboard itself, so the whole project is one container.
+[`DEPLOY.md`](DEPLOY.md) walks through putting it on Hugging Face Spaces, which on
+the free CPU tier is the only host with enough memory to hold PyTorch comfortably.
+
+Vercel cannot run the inference API: its Hobby functions cap at 250 MB unzipped and
+torch alone is 567 MB installed. Vercel could host `dashboard/src` as a static site
+pointed at an API hosted elsewhere, and `app.js` reads `location.origin` by default,
+so that split is a one-line change.
+
+Note that the trained model and `crac.duckdb` are gitignored here and have to be
+copied into the deployment deliberately. The app boots without them and reports the
+failure through `/health` rather than crashing, so a deploy missing them looks
+healthy until you click something.
+
 ## Honest limits
 
 - **The classifier sees one frame.** It cannot distinguish recent bleaching from a
@@ -221,6 +237,7 @@ crac/
   store.py     the only module that talks to DuckDB
   config.py    every path in the project
 dashboard/src/ index.html · styles.css · app.js
+deploy/        huggingface/README.md (the Space's frontmatter)
 notebooks/     train.ipynb (Colab)
 scripts/       refresh_data · build_manifest · make_demo_images · classify_images · serve
 tests/         offline, fixture-based

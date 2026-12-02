@@ -1,0 +1,19 @@
+# Keep the build context small and the image free of things a server never runs.
+.git
+.github
+.venv
+**/__pycache__
+**/*.pyc
+*.egg-info
+.pytest_cache
+.ruff_cache
+notebooks
+tests
+scripts/make_demo_images.py
+
+# Training-only data. The model weights and crac.duckdb are NOT excluded --
+# the API needs both at runtime.
+data/interim
+data/raw/crw
+data/raw/crw_synthetic
+data/processed/manifest.csv
