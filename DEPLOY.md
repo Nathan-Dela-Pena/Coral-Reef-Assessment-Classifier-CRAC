@@ -6,14 +6,87 @@ The API serves the dashboard itself (`crac/api/main.py` mounts `dashboard/src` a
 Everything in this repo is ready. What follows is the part only you can do, because
 it needs your Hugging Face account.
 
-## Why Spaces and not Vercel
+## Which host
 
-Vercel's Hobby serverless functions cap at 250 MB unzipped. Torch alone is 567 MB
-installed, so the inference API cannot fit there at any amount of effort. A Space on
-the free CPU tier has 2 vCPU and 16 GB of RAM, which is the only free tier that holds
-PyTorch comfortably.
+**Google Cloud Run** is the working default. Cloud Build compiles the image
+remotely, so no local Docker is needed, and 1 GB of RAM leaves PyTorch room to
+breathe. See "Cloud Run" below.
 
-## What ships, and what does not
+**Hugging Face Spaces** needs a payment method on the account. A free HF account
+is issued `limit=0` for the `cpu-basic` flavor, so a Docker Space uploads fine and
+then sits at PAUSED with:
+
+    Quota exceeded for flavor cpu-basic (requested=1): current=0, limit=0
+
+Nothing in the repo causes this and no amount of recreating the Space clears it.
+A static Space still runs on a free account, which is misleading: it reports
+RUNNING right up until the upload turns it into a Docker Space. Card on file moves
+the limit off zero; the Spaces steps below work unchanged once it does.
+
+**Vercel cannot host the API at all.** Hobby serverless functions cap at 250 MB
+unzipped and torch is 567 MB installed. It could serve `dashboard/src` as a static
+site pointed at an API hosted elsewhere -- `app.js` reads `location.origin`, so that
+is a one-line change.
+
+## Cloud Run
+
+Install the SDK. This is the standalone installer, not Homebrew, which no longer
+builds bottles for Intel macOS:
+
+```bash
+curl https://sdk.cloud.google.com | bash
+exec -l $SHELL
+gcloud init
+```
+
+Then, from the project root:
+
+```bash
+gcloud run deploy crac \
+  --source . \
+  --region us-central1 \
+  --memory 1Gi \
+  --cpu 1 \
+  --allow-unauthenticated \
+  --timeout 120
+```
+
+`--source .` ships the build context to Cloud Build and uses the Dockerfile here,
+so Docker never has to run on your machine. The first build takes 5 to 10 minutes,
+almost all of it installing torch; later ones reuse the cached dependency layer.
+
+`--memory 1Gi` is deliberate. Torch plus ResNet-18 sits around 400 to 600 MB
+resident, so the 512 MB default would leave you debugging intermittent OOM kills
+rather than looking at reef photos.
+
+Nothing needs to change for the port: Cloud Run injects `PORT` and the Dockerfile
+reads it at runtime, defaulting to 7860 when it is absent.
+
+### What ships with it
+
+Unlike the Spaces flow, there is no separate repo to populate. `--source .` uploads
+the working tree minus `.dockerignore` exclusions, so the model and `crac.duckdb`
+travel with it from your checkout -- they are gitignored, but this is not a git
+operation. Confirm they are there first:
+
+```bash
+ls data/models/resnet18-20261202-0220/weights.pt data/processed/crac.duckdb
+```
+
+### Cost
+
+A portfolio-traffic service scales to zero between visits and stays inside the
+free tier. Set a hard ceiling anyway, so a crawler cannot run up a bill:
+
+```bash
+gcloud run services update crac --region us-central1 --max-instances 3
+```
+
+## Hugging Face Spaces
+
+Everything below works once the account has a payment method; see "Which host".
+
+### What ships, and what does not
 
 Two files the running app needs are gitignored in this repo, by design -- weights and
 a database do not belong in source control:
@@ -27,7 +100,7 @@ They have to be force-added to the Space repo. That is step 4, and it is the ste
 people forget. The app boots without them and fails honestly rather than crashing,
 which means a broken deploy looks like a working one until you click something.
 
-## Steps
+### Steps
 
 ### 1. Create the Space
 
@@ -113,7 +186,7 @@ tracked by LFS (`git lfs ls-files`).
 
 Then open the Space itself and upload a reef photo.
 
-## Things worth knowing
+### Things worth knowing
 
 **It sleeps.** A free Space pauses after about 48 hours with no visitors, and the
 next visit waits roughly 30 seconds for a cold start. Fine for a portfolio link;
