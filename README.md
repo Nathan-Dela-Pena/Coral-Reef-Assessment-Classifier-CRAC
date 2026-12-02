@@ -195,13 +195,19 @@ upload cannot be precomputed.
 ## Deploying
 
 The API serves the dashboard itself, so the whole project is one container.
-[`DEPLOY.md`](DEPLOY.md) walks through putting it on Hugging Face Spaces, which on
-the free CPU tier is the only host with enough memory to hold PyTorch comfortably.
+[`DEPLOY.md`](DEPLOY.md) covers both supported hosts.
 
-Vercel cannot run the inference API: its Hobby functions cap at 250 MB unzipped and
-torch alone is 567 MB installed. Vercel could host `dashboard/src` as a static site
-pointed at an API hosted elsewhere, and `app.js` reads `location.origin` by default,
-so that split is a one-line change.
+**Google Cloud Run** is the default: Cloud Build compiles the image remotely, so
+Docker never has to run locally, and 1 GB of RAM leaves PyTorch room to breathe.
+
+**Hugging Face Spaces** works too, but needs a payment method on the account. A free
+HF account gets `limit=0` for the `cpu-basic` flavor, so a Docker Space uploads fine
+and then sits at PAUSED on a quota error.
+
+**Vercel cannot run the inference API**: its Hobby functions cap at 250 MB unzipped
+and torch alone is 567 MB installed. Vercel could host `dashboard/src` as a static
+site pointed at an API hosted elsewhere, and `app.js` reads `location.origin` by
+default, so that split is a one-line change.
 
 Note that the trained model and `crac.duckdb` are gitignored here and have to be
 copied into the deployment deliberately. The app boots without them and reports the

@@ -39,6 +39,10 @@ COPY --chown=user:user data ./data
 
 USER user
 
-# Spaces routes the public URL to app_port from README.md; 7860 is its default.
+# The port is read at runtime, not baked in, so one image serves both hosts:
+# Spaces routes its public URL to the app_port in README.md (7860 by default),
+# while Cloud Run injects PORT and ignores EXPOSE entirely. Shell form is needed
+# here -- exec form does not expand ${PORT}.
+ENV PORT=7860
 EXPOSE 7860
-CMD ["uvicorn", "crac.api.main:app", "--host", "0.0.0.0", "--port", "7860"]
+CMD ["sh", "-c", "exec uvicorn crac.api.main:app --host 0.0.0.0 --port ${PORT:-7860}"]
