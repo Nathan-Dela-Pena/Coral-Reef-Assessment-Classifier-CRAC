@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CRAC — Coral Reef Assessment Classifier</title>
+<title>CRAC: Coral Reef Assessment Classifier</title>
 <meta name="description" content="Classify coral reef health from a photograph and track thermal stress at reef sites worldwide.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪸</text></svg>">
 <link rel="stylesheet" href="styles.css">
@@ -133,7 +133,7 @@
   <h1 class="hero__title">Is this reef <em>healthy</em>?</h1>
   <p class="hero__lede">
     A ResNet-18 convolutional network sorts a reef photograph into healthy, bleached,
-    dead, or algae-covered — alongside a decade of NOAA thermal-stress data for the
+    dead, or algae-covered, alongside a decade of NOAA thermal-stress data for the
     sites CRAC tracks.
   </p>
   <a class="hero__cta" href="#classify">Classify a photo</a>
@@ -177,7 +177,7 @@
           <div class="verdict" id="verdict">
             <span class="verdict__dot"></span>
             <div>
-              <strong id="verdict-label">—</strong>
+              <strong id="verdict-label">n/a</strong>
               <span id="verdict-sub" class="muted"></span>
             </div>
           </div>
@@ -196,7 +196,7 @@
 
     <p class="caveat">
       A confidence number is not a diagnosis. The model sees colour and texture in one
-      frame — it cannot tell recent bleaching from pale species, or a dead colony from
+      frame. It cannot tell recent bleaching from pale species, or a dead colony from
       one in shadow. Treat it as a first pass over a survey, not a verdict on a reef.
     </p>
   </section>
@@ -214,7 +214,7 @@
 
     <div class="site-detail" id="site-detail" hidden>
       <div class="site-detail__head">
-        <h3 id="detail-name">—</h3>
+        <h3 id="detail-name">n/a</h3>
         <button class="ghost" id="detail-close" type="button">Close</button>
       </div>
       <div class="chart-wrap">
@@ -245,7 +245,7 @@
     <h2>Your emissions, in context</h2>
     <p class="panel__sub">
       Thermal stress on reefs tracks global ocean warming. This panel shows where one
-      person's annual emissions sit against the global total — context, not attribution.
+      person's annual emissions sit against the global total: context, not attribution.
     </p>
     <form class="footprint-form" id="footprint-form">
       <label for="tonnes">Your annual CO<sub>2</sub>, in tonnes</label>
@@ -258,7 +258,7 @@
 
 <footer class="footer">
   <p>
-    CRAC — Coral Reef Assessment Classifier. Environmental data: NOAA Coral Reef Watch
+    CRAC: Coral Reef Assessment Classifier. Environmental data: NOAA Coral Reef Watch
     (CoralTemp, 5&nbsp;km) via ERDDAP. Classification: ResNet-18 fine-tuned on labelled
     reef imagery.
   </p>

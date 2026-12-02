@@ -10,17 +10,17 @@ const API = location.origin;
 
 const LABEL_TEXT = {
   healthy:       "Living coral, no bleaching visible",
-  bleached:      "Bleaching — the colony has expelled its algae and is under stress",
+  bleached:      "Bleaching: the colony has expelled its algae and is under stress",
   dead:          "Dead coral or rubble",
-  algae_covered: "Algae-dominated — typical of a reef that has not recovered",
+  algae_covered: "Algae-dominated: typical of a reef that has not recovered",
 };
 
 const ALERT_TEXT = {
   0: ["No stress",          "#8fe3f7"],
   1: ["Watch",              "#8fe3f7"],
   2: ["Warning",            "#ffd27f"],
-  3: ["Alert 1 — bleaching likely", "#ffb547"],
-  4: ["Alert 2 — mortality likely", "#ff6b6b"],
+  3: ["Alert 1: bleaching likely", "#ffb547"],
+  4: ["Alert 2: mortality likely", "#ff6b6b"],
 };
 
 const $ = (id) => document.getElementById(id);
@@ -47,14 +47,14 @@ async function loadModel() {
   try {
     info = await getJSON("/model");
   } catch (err) {
-    banner.textContent = `API unreachable — is the server running? (${err.message})`;
+    banner.textContent = `API unreachable. Is the server running? (${err.message})`;
     banner.dataset.state = "warn";
     card.innerHTML = `<p class="muted">Could not reach the API.</p>`;
     return;
   }
 
   if (!info.version) {
-    banner.textContent = "No trained model loaded — train one with notebooks/train.ipynb";
+    banner.textContent = "No trained model loaded. Train one with notebooks/train.ipynb";
     banner.dataset.state = "warn";
     card.innerHTML = `<p class="muted">No model in <code>data/models/</code> yet. Run the
       training notebook, then unzip the exported folder there and restart the API.</p>`;
@@ -69,7 +69,7 @@ function renderModelCard(el, info) {
   const m = info.metrics;
   if (!m) {
     el.innerHTML = `<p class="muted">Model <code>${esc(info.version)}</code> has no
-      <code>metrics.json</code> — it was not evaluated on a held-out split.</p>`;
+      <code>metrics.json</code>, so it was not evaluated on a held-out split.</p>`;
     return;
   }
 
@@ -158,7 +158,7 @@ function showResult(result) {
     `model ${esc(result.model_version)}${result.filename ? ` · ${esc(result.filename)}` : ""}` +
     (spread < 0.2
       ? `<br><span style="color:var(--warn)">top two classes are within
-         ${fmtPct(spread)} — treat this as undecided</span>`
+         ${fmtPct(spread)}, so treat this as undecided</span>`
       : "");
 }
 
@@ -279,12 +279,12 @@ async function loadSites() {
         <h3>${esc(s.name)}</h3>
         <span class="region">${esc(s.region ?? "")}</span>
         <div class="readings">
-          <span>SST<b>${hasData && s.sst != null ? s.sst.toFixed(1) + "°" : "—"}</b></span>
-          <span>DHW now<b>${hasData && s.dhw != null ? s.dhw.toFixed(1) : "—"}</b></span>
+          <span>SST<b>${hasData && s.sst != null ? s.sst.toFixed(1) + "°" : "n/a"}</b></span>
+          <span>DHW now<b>${hasData && s.dhw != null ? s.dhw.toFixed(1) : "n/a"}</b></span>
           <span title="worst degree heating weeks on record at this site">
             Peak DHW<b style="${(s.peak_dhw ?? 0) >= 8 ? "color:var(--alarm)"
               : (s.peak_dhw ?? 0) >= 4 ? "color:var(--warn)" : ""}">${
-              s.peak_dhw != null ? s.peak_dhw.toFixed(1) : "—"}</b></span>
+              s.peak_dhw != null ? s.peak_dhw.toFixed(1) : "n/a"}</b></span>
         </div>
         <span class="alert-tag">${esc(text)}</span>
         ${hasData ? `<span class="region" style="margin-top:.4rem">as of ${esc(String(s.latest_date).slice(0, 10))}${
@@ -446,7 +446,7 @@ function wireFootprint() {
             <span>a ${d.paris_aligned_tonnes} t/person 1.5 °C budget</span></div>
         </div>
         <ul class="levers">
-          ${d.levers.map((l) => `<li><b>${esc(l.lever)}</b> — ${esc(l.note)}</li>`).join("")}
+          ${d.levers.map((l) => `<li><b>${esc(l.lever)}</b>: ${esc(l.note)}</li>`).join("")}
         </ul>
         <p class="caveat" style="margin-top:1.2rem">${esc(d.caveat)}</p>`;
     } catch (err) {
