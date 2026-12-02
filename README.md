@@ -55,7 +55,7 @@ Three data sources, picked with one variable in the notebook:
 |---|---|
 | `"demo"` | generates synthetic images in the runtime. Proves the pipeline end to end. |
 | `"drive"` | reads a labelled folder from your Google Drive |
-| `"kaggle"` | downloads a Kaggle dataset (upload `kaggle.json` when prompted) |
+| `"kaggle"` | downloads a Kaggle dataset (needs Kaggle API credentials) |
 
 Whatever the source, the images must be in one folder per label:
 
@@ -64,8 +64,24 @@ images/
   healthy/  bleached/  dead/  algae_covered/
 ```
 
+The `"kaggle"` default is [`sonainjamil/bhd-corals`](https://www.kaggle.com/datasets/sonainjamil/bhd-corals)
+— bleached / healthy / dead, already laid out one folder per label. It has no
+`algae_covered`, so that class trains with zero support and reports as 0; the taxonomy
+in `crac/model/dataset.py` is deliberately left at four labels, because changing it
+invalidates every saved model. Credentials come from Colab Secrets, the environment, or
+a gitignored `.env` — never from a constant in the notebook.
+
+Most reef datasets on Kaggle are *not* usable here. Benthic-cover surveys label
+CoralNet-style points in a CSV against a 40-class genus/substrate vocabulary with no
+bleaching category at all, which neither `build_manifest.py` nor this taxonomy can read.
+Check for folder-per-label and a bleached class before swapping the slug.
+
 Name files `site=<site_id>_<YYYY-MM-DD>_0001.jpg` where you can. Provenance in the
-filename is what lets the split stay honest — see below.
+filename is what lets the split stay honest — see below. When a source carries none (any
+scrape-derived set, including the Kaggle default), the notebook perceptual-hashes the
+images and groups near-duplicates instead, so duplicate frames cannot straddle the
+train/test boundary. That is a narrower guarantee than real survey provenance: it stops
+frame-level leakage, not two dives of the same reef landing in different splits.
 
 The notebook writes a zip. Unzip it into `data/models/` in your checkout and restart
 the API; the dashboard picks up the newest version automatically.
